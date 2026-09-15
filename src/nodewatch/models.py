@@ -8,6 +8,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -121,13 +122,11 @@ def _error_from_payload(output: str) -> str | None:
         # errorCode 0 is the SUCCESS value in this convention.
         if isinstance(code, int) and not isinstance(code, bool) and code != 0:
             message = candidate.get("errorMessage") or candidate.get("message") or ""
-            return (f"errorCode {code}: {message}".strip(": ").strip())[
-                :_ERROR_PREVIEW_CHARS
-            ]
+            return (f"errorCode {code}: {message}".strip(": ").strip())[:_ERROR_PREVIEW_CHARS]
     return None
 
 
-def classify_tool_error(output: str | None) -> str | None:
+def classify_tool_error(output: Any) -> str | None:
     """Return an error message if a tool's *output* reports a failure, else None.
 
     Many tools return an error payload rather than raising, so ``on_tool_error``
@@ -141,11 +140,37 @@ def classify_tool_error(output: str | None) -> str | None:
     """
     if not output:
         return None
+    # LangChain wraps tool results in ToolMessage; MCP may wrap them again in
+    # text blocks. Inspect each block separately so error prefixes stay anchored.
+    if getattr(output, "status", None) == "error":
+        return str(getattr(output, "content", output))[:_ERROR_PREVIEW_CHARS]
+    if hasattr(output, "content"):
+        return classify_tool_error(output.content)
+    if isinstance(output, list):
+        for block in output:
+            if isinstance(block, dict) and block.get("type") == "text":
+                error = classify_tool_error(block.get("text"))
+                if error:
+                    return error
+        return None
+    if isinstance(output, dict):
+        if output.get("isError") is True:
+            return str(output.get("content") or "Tool reported isError=true")[:_ERROR_PREVIEW_CHARS]
+        if "content" in output:
+            error = classify_tool_error(output["content"])
+            if error:
+                return error
+        return _error_from_payload(json.dumps(output, default=str))
     text = str(output)
     match = _ERROR_PREFIX_RE.match(text)
     if match:
         return text.strip()[:_ERROR_PREVIEW_CHARS]
-    return _error_from_payload(text)
+    if text.lstrip().startswith(("{", "[")):
+        try:
+            return classify_tool_error(json.loads(text))
+        except (ValueError, TypeError):
+            pass
+    return None
 
 
 @dataclass
@@ -184,7 +209,9 @@ class LLMCall:
             cache_creation_cost = self.cache_creation_tokens * cache_creation_price
             output_cost = self.output_tokens * out_price
             thinking_cost = self.thinking_tokens * out_price
-            return (input_cost + cache_read_cost + cache_creation_cost + output_cost + thinking_cost) / 1_000_000
+            return (
+                input_cost + cache_read_cost + cache_creation_cost + output_cost + thinking_cost
+            ) / 1_000_000
         if self.model and self.total_tokens > 0 and self.model not in _UNPRICED_WARNED:
             _UNPRICED_WARNED.add(self.model)
             logger.warning(
@@ -280,6 +307,18 @@ class RunTrace:
         if self._cost_override is not None:
             return self._cost_override
         return sum(s.total_cost_usd for s in self.node_spans)
+
+    @property
+    def unpriced_models(self) -> list[str]:
+        """Models whose calls cannot be included in the cost estimate."""
+        return sorted(
+            {
+                call.model or "unknown"
+                for span in self.node_spans
+                for call in span.llm_calls
+                if prices_for_model(call.model) is None
+            }
+        )
 
     @property
     def total_tool_calls(self) -> int:

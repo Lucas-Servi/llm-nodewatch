@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- Detect tool-error payloads wrapped in LangChain messages and MCP text blocks.
+- Report missing model prices in run JSON, API summaries and Markdown cost estimates.
+
 ## [0.2.0] — 2026-09-03
 
 First public release.

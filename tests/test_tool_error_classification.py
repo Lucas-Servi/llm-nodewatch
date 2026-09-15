@@ -19,6 +19,7 @@ same defect, inverted. That is what the ``Errors?(?!-)`` negative lookahead is
 for.
 """
 
+import json
 import uuid
 
 import pytest
@@ -26,6 +27,7 @@ import pytest
 from nodewatch import GraphTracker, classify_tool_error
 
 # ── Positives: real failure shapes seen in production ───────────────────────
+
 
 @pytest.mark.parametrize(
     "output",
@@ -73,6 +75,7 @@ def test_error_code_zero_is_success():
 
 # ── Negatives: the reason the recognizers must be anchored ──────────────────
 
+
 @pytest.mark.parametrize(
     "output",
     [
@@ -88,8 +91,7 @@ def test_error_code_zero_is_success():
 )
 def test_legitimate_content_mentioning_error_is_not_a_failure(output):
     assert classify_tool_error(output) is None, (
-        "anchored matching is required: substring 'error' appears in real tool "
-        "content"
+        "anchored matching is required: substring 'error' appears in real tool content"
     )
 
 
@@ -109,6 +111,7 @@ def test_malformed_json_is_not_a_failure():
 
 
 # ── Wiring: the tracker records it ──────────────────────────────────────────
+
 
 def _emit_tool_call(tracker: GraphTracker, output: str, node: str = "agent"):
     run_id = uuid.uuid4()
@@ -162,3 +165,35 @@ def test_tracker_still_records_raised_exceptions():
     call = tracker._node_spans["agent"].tool_calls[-1]
     assert call.success is False
     assert "ValueError: kaboom" in call.error
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        [{"type": "text", "text": "[Web Read Error] upstream unavailable"}],
+        {"content": [{"type": "text", "text": '{"error": "query failed"}'}]},
+        '{"content": [{"type": "text", "text": "[Web Read Error] failed"}]}',
+    ],
+)
+def test_tracker_detects_wrapped_tool_errors(payload):
+    from langchain_core.messages import ToolMessage
+
+    output = ToolMessage(
+        content=payload if isinstance(payload, (str, list)) else json.dumps(payload),
+        tool_call_id="one",
+    )
+    assert not _emit_tool_call(GraphTracker("test"), output).success
+
+
+def test_successful_text_block_with_error_word_stays_successful():
+    from langchain_core.messages import ToolMessage
+
+    output = ToolMessage(content=[{"type": "text", "text": "Error-Correcting Memory"}], tool_call_id="one")
+    assert _emit_tool_call(GraphTracker("test"), output).success
+
+
+def test_explicit_tool_error_status_is_respected():
+    from langchain_core.messages import ToolMessage
+
+    output = ToolMessage(content="File missing", tool_call_id="one", status="error")
+    assert not _emit_tool_call(GraphTracker("test"), output).success

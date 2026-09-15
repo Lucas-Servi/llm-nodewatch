@@ -40,6 +40,9 @@ def trace_to_markdown(trace: RunTrace, include_nodes: bool = True) -> str:
         f"**Nodes visited**: {', '.join(trace.nodes_visited)}",
     ]
 
+    if trace.unpriced_models:
+        lines.append("**Cost estimate incomplete** — missing pricing: " + ", ".join(trace.unpriced_models))
+
     if trace.error:
         lines.append(f"**Error**: {trace.error}")
 
@@ -88,7 +91,7 @@ def comparison_to_markdown(report: ComparisonReport) -> str:
             if trace.node_spans:
                 lines += [
                     "",
-                    f"### Node Breakdown: {graph_name} — \"{result.query.text[:50]}\"",
+                    f'### Node Breakdown: {graph_name} — "{result.query.text[:50]}"',
                     "",
                     "| Node | Model | Tokens (in/out) | Duration | Loops | Tools | Filt |",
                     "|------|-------|-----------------|----------|-------|-------|------|",
@@ -118,6 +121,8 @@ def trace_to_json(trace: RunTrace) -> dict:
         "total_input_tokens": trace.total_input_tokens,
         "total_output_tokens": trace.total_output_tokens,
         "total_cost_usd": trace.total_cost_usd,
+        "cost_estimate_complete": not trace.unpriced_models,
+        "unpriced_models": trace.unpriced_models,
         "total_tool_calls": trace.total_tool_calls,
         "total_llm_calls": trace.total_llm_calls,
         "total_filtered": trace.total_filtered,
@@ -186,7 +191,9 @@ def ab_comparison_to_markdown(comp: ABComparison) -> str:
         lines.append(f"- **{v.cohort}**: expected `{v.expected_model}`, served `{served}` — **{status}**")
     if not comp.verified_ok:
         lines.append("")
-        lines.append("> :warning: A cohort did not serve its intended model — deltas below are not trustworthy.")
+        lines.append(
+            "> :warning: A cohort did not serve its intended model — deltas below are not trustworthy."
+        )
     lines.append("")
 
     # Per-question deltas (matched node path)

@@ -121,7 +121,9 @@ on a real fleet: a self-QA smoke test recorded **every tool call as `success: tr
 null` while several genuinely failed**. Same shape as "Filtered-message accounting" above:
 derived at capture time, **no schema migration** (`ToolCall.success` / `.error` already existed).
 
-- `models.classify_tool_error(output) -> str | None` is a pure function; `on_tool_end` calls it
+- `models.classify_tool_error(output) -> str | None` unwraps LangChain tool messages
+  and MCP text blocks before applying anchored error checks. Explicit tool error status
+  and MCP `isError` are respected. `on_tool_end` calls it
   and sets `success` / `error` from the result. **Pass the FULL output string, not
   `output_preview`** — the preview is truncated to 128 chars, which often cuts before the marker,
   and the JSON shapes can only be parsed whole. `output_preview` / `output_size` behaviour is
@@ -178,6 +180,11 @@ key` took the *first* dict hit, so billing depended on key order in `data/pricin
 users are explicitly invited to replace via `NODEWATCH_PRICING`. Two keys make this concrete:
 `o3` is a substring of a great many ids, and `gpt-5` is a prefix of `gpt-5.5`. Pinned in
 `tests/test_pricing.py`.
+
+Run JSON and API summaries expose `unpriced_models` and `cost_estimate_complete`.
+Markdown run reports label incomplete cost estimates explicitly. Unknown models
+still contribute zero to the numeric subtotal; the coverage fields explain why
+that subtotal is not the full run cost. No rates are inferred for unknown models.
 
 ## A/B model benchmarking
 

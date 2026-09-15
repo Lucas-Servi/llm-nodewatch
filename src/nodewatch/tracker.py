@@ -109,7 +109,9 @@ class GraphTracker(BaseCallbackHandler):
     Inject via config={"callbacks": [tracker]} — zero changes to graph code required.
     """
 
-    def __init__(self, graph_name: str, metadata: dict | None = None, storage=None, live: bool = False, query: str = ""):
+    def __init__(
+        self, graph_name: str, metadata: dict | None = None, storage=None, live: bool = False, query: str = ""
+    ):
         self.graph_name = graph_name
         self.metadata = metadata or {}
         self._query = query
@@ -125,7 +127,9 @@ class GraphTracker(BaseCallbackHandler):
         self._run_to_node: dict[UUID, str] = {}
         self._node_spans: dict[str, NodeSpan] = {}
         self._llm_starts: dict[UUID, tuple[float, str, str]] = {}  # run_id -> (start_time, node_name, model)
-        self._tool_starts: dict[UUID, tuple[float, str, str, str]] = {}  # run_id -> (start_time, node_name, tool_name, input_str)
+        self._tool_starts: dict[
+            UUID, tuple[float, str, str, str]
+        ] = {}  # run_id -> (start_time, node_name, tool_name, input_str)
 
         # Track node iteration counts
         self._node_visit_counts: dict[str, int] = {}
@@ -278,7 +282,9 @@ class GraphTracker(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         with self._lock:
-            start_time, node_name, start_model = self._llm_starts.pop(run_id, (time.time(), "__unknown__", ""))
+            start_time, node_name, start_model = self._llm_starts.pop(
+                run_id, (time.time(), "__unknown__", "")
+            )
         duration_ms = (time.time() - start_time) * 1000
 
         # Extract token usage. Prefer LangChain's normalized usage_metadata (richest source,
@@ -329,7 +335,9 @@ class GraphTracker(BaseCallbackHandler):
         if response.generations and response.generations[0]:
             gen = response.generations[0][0]
             if hasattr(gen, "generation_info") and gen.generation_info:
-                stop_reason = gen.generation_info.get("stop_reason", "") or gen.generation_info.get("finish_reason", "")
+                stop_reason = gen.generation_info.get("stop_reason", "") or gen.generation_info.get(
+                    "finish_reason", ""
+                )
             if not stop_reason:
                 rm = getattr(getattr(gen, "message", None), "response_metadata", None) or {}
                 stop_reason = (
@@ -367,7 +375,9 @@ class GraphTracker(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         with self._lock:
-            start_time, node_name, start_model = self._llm_starts.pop(run_id, (time.time(), "__unknown__", ""))
+            start_time, node_name, start_model = self._llm_starts.pop(
+                run_id, (time.time(), "__unknown__", "")
+            )
         duration_ms = (time.time() - start_time) * 1000
 
         llm_call = LLMCall(
@@ -402,21 +412,23 @@ class GraphTracker(BaseCallbackHandler):
 
     def on_tool_end(
         self,
-        output: str,
+        output: Any,
         *,
         run_id: UUID,
         parent_run_id: UUID | None = None,
         **kwargs: Any,
     ) -> None:
         with self._lock:
-            start_time, node_name, tool_name, input_str = self._tool_starts.pop(run_id, (time.time(), "__unknown__", "", ""))
+            start_time, node_name, tool_name, input_str = self._tool_starts.pop(
+                run_id, (time.time(), "__unknown__", "", "")
+            )
         duration_ms = (time.time() - start_time) * 1000
 
         output_str = str(output) if output else ""
         # Many tools return an error PAYLOAD instead of raising, so on_tool_error
         # never fires for them and this path would record success=True for a
         # genuine failure. Classify the FULL output, never the truncated preview.
-        error = classify_tool_error(output_str)
+        error = classify_tool_error(output)
         tool_call = ToolCall(
             node_name=node_name,
             tool_name=tool_name,
@@ -441,7 +453,9 @@ class GraphTracker(BaseCallbackHandler):
         **kwargs: Any,
     ) -> None:
         with self._lock:
-            start_time, node_name, tool_name, input_str = self._tool_starts.pop(run_id, (time.time(), "__unknown__", "", ""))
+            start_time, node_name, tool_name, input_str = self._tool_starts.pop(
+                run_id, (time.time(), "__unknown__", "", "")
+            )
         duration_ms = (time.time() - start_time) * 1000
 
         tool_call = ToolCall(

@@ -31,8 +31,10 @@ def _build_auth_dependency():
     """Return a FastAPI dependency that enforces Bearer token auth if NODEWATCH_API_TOKEN is set."""
     token = os.getenv("NODEWATCH_API_TOKEN")
     if not token:
+
         async def _noop():
             pass
+
         return _noop
 
     async def _check_token(request: Request):
@@ -60,8 +62,20 @@ def create_router(db_path: str | None = None) -> APIRouter:
 
     # ── Handler functions ────────────────────────────────────────────────────
 
-    def list_runs(graph_name: str | None = None, since: str | None = None, conversation_id: str | None = None, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
-        traces = storage.list_runs(graph_name=graph_name, since=since, conversation_id=conversation_id, limit=min(limit, 200), offset=offset)
+    def list_runs(
+        graph_name: str | None = None,
+        since: str | None = None,
+        conversation_id: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        traces = storage.list_runs(
+            graph_name=graph_name,
+            since=since,
+            conversation_id=conversation_id,
+            limit=min(limit, 200),
+            offset=offset,
+        )
         return [_summarize(t) for t in traces]
 
     def get_run(run_id: str) -> dict[str, Any]:
@@ -119,46 +133,56 @@ def create_router(db_path: str | None = None) -> APIRouter:
         traces = storage.list_runs(graph_name=graph_name, limit=min(limit, 200))
         graphs: dict[str, dict] = {}
         for t in traces:
-            g = graphs.setdefault(
-                t.graph_name, {"runs": 0, "total_tokens": 0, "total_cost_usd": 0.0}
-            )
+            g = graphs.setdefault(t.graph_name, {"runs": 0, "total_tokens": 0, "total_cost_usd": 0.0})
             g["runs"] += 1
             g["total_tokens"] += t.total_tokens
             g["total_cost_usd"] += t.total_cost_usd
         return {"total_runs": len(traces), "by_graph": graphs}
 
-    def chart_cost_over_time(graph_name: str | None = None, since: str | None = None, limit: int = 50) -> dict[str, Any]:
+    def chart_cost_over_time(
+        graph_name: str | None = None, since: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
         traces = storage.list_runs(graph_name=graph_name, since=since, limit=min(limit, 200))
         series: dict[str, list] = {}
         for t in traces:
-            series.setdefault(t.graph_name, []).append({
-                "timestamp": t.timestamp.isoformat(),
-                "cost_usd": round(t.total_cost_usd, 6),
-                "run_id": t.run_id,
-            })
+            series.setdefault(t.graph_name, []).append(
+                {
+                    "timestamp": t.timestamp.isoformat(),
+                    "cost_usd": round(t.total_cost_usd, 6),
+                    "run_id": t.run_id,
+                }
+            )
         return {"series": [{"graph_name": k, "points": v} for k, v in series.items()]}
 
-    def chart_tokens_over_time(graph_name: str | None = None, since: str | None = None, limit: int = 50) -> dict[str, Any]:
+    def chart_tokens_over_time(
+        graph_name: str | None = None, since: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
         traces = storage.list_runs(graph_name=graph_name, since=since, limit=min(limit, 200))
         series: dict[str, list] = {}
         for t in traces:
-            series.setdefault(t.graph_name, []).append({
-                "timestamp": t.timestamp.isoformat(),
-                "input_tokens": t.total_input_tokens,
-                "output_tokens": t.total_output_tokens,
-                "run_id": t.run_id,
-            })
+            series.setdefault(t.graph_name, []).append(
+                {
+                    "timestamp": t.timestamp.isoformat(),
+                    "input_tokens": t.total_input_tokens,
+                    "output_tokens": t.total_output_tokens,
+                    "run_id": t.run_id,
+                }
+            )
         return {"series": [{"graph_name": k, "points": v} for k, v in series.items()]}
 
-    def chart_latency_over_time(graph_name: str | None = None, since: str | None = None, limit: int = 50) -> dict[str, Any]:
+    def chart_latency_over_time(
+        graph_name: str | None = None, since: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
         traces = storage.list_runs(graph_name=graph_name, since=since, limit=min(limit, 200))
         series: dict[str, list] = {}
         for t in traces:
-            series.setdefault(t.graph_name, []).append({
-                "timestamp": t.timestamp.isoformat(),
-                "duration_ms": round(t.total_duration_ms, 1),
-                "run_id": t.run_id,
-            })
+            series.setdefault(t.graph_name, []).append(
+                {
+                    "timestamp": t.timestamp.isoformat(),
+                    "duration_ms": round(t.total_duration_ms, 1),
+                    "run_id": t.run_id,
+                }
+            )
         return {"series": [{"graph_name": k, "points": v} for k, v in series.items()]}
 
     def chart_node_breakdown(run_id: str) -> dict[str, Any]:
@@ -167,18 +191,20 @@ def create_router(db_path: str | None = None) -> APIRouter:
             raise HTTPException(404, f"Run {run_id} not found")
         nodes = []
         for s in trace.node_spans:
-            nodes.append({
-                "node_name": s.node_name,
-                "tokens": s.total_tokens,
-                "input_tokens": s.total_input_tokens,
-                "output_tokens": s.total_output_tokens,
-                "cost_usd": round(s.total_cost_usd, 6),
-                "duration_ms": round(s.duration_ms, 1),
-                "tool_calls": len(s.tool_calls),
-                "llm_calls": len(s.llm_calls),
-                "filtered_count": s.filtered_count,
-                "iterations": s.iterations,
-            })
+            nodes.append(
+                {
+                    "node_name": s.node_name,
+                    "tokens": s.total_tokens,
+                    "input_tokens": s.total_input_tokens,
+                    "output_tokens": s.total_output_tokens,
+                    "cost_usd": round(s.total_cost_usd, 6),
+                    "duration_ms": round(s.duration_ms, 1),
+                    "tool_calls": len(s.tool_calls),
+                    "llm_calls": len(s.llm_calls),
+                    "filtered_count": s.filtered_count,
+                    "iterations": s.iterations,
+                }
+            )
         return {"run_id": run_id, "graph_name": trace.graph_name, "nodes": nodes}
 
     def chart_node_comparison(graph_name: str | None = None, limit: int = 30) -> dict[str, Any]:
@@ -198,22 +224,28 @@ def create_router(db_path: str | None = None) -> APIRouter:
             "nodes": nodes,
             "metrics": {
                 "avg_tokens": [round(sum(node_agg[n]["tokens"]) / len(node_agg[n]["tokens"])) for n in nodes],
-                "avg_cost_usd": [round(sum(node_agg[n]["cost"]) / len(node_agg[n]["cost"]), 6) for n in nodes],
-                "avg_duration_ms": [round(sum(node_agg[n]["duration"]) / len(node_agg[n]["duration"]), 1) for n in nodes],
-                "avg_filtered": [round(sum(node_agg[n]["filtered"]) / len(node_agg[n]["filtered"]), 2) for n in nodes],
+                "avg_cost_usd": [
+                    round(sum(node_agg[n]["cost"]) / len(node_agg[n]["cost"]), 6) for n in nodes
+                ],
+                "avg_duration_ms": [
+                    round(sum(node_agg[n]["duration"]) / len(node_agg[n]["duration"]), 1) for n in nodes
+                ],
+                "avg_filtered": [
+                    round(sum(node_agg[n]["filtered"]) / len(node_agg[n]["filtered"]), 2) for n in nodes
+                ],
             },
             "sample_size": {n: len(node_agg[n]["tokens"]) for n in nodes},
         }
 
-    def chart_tool_frequency(graph_name: str | None = None, since: str | None = None, limit: int = 50) -> dict[str, Any]:
+    def chart_tool_frequency(
+        graph_name: str | None = None, since: str | None = None, limit: int = 50
+    ) -> dict[str, Any]:
         traces = storage.list_runs(graph_name=graph_name, since=since, limit=min(limit, 200))
         tool_agg: dict[str, dict] = {}
         for t in traces:
             for s in t.node_spans:
                 for tc in s.tool_calls:
-                    agg = tool_agg.setdefault(
-                        tc.tool_name, {"count": 0, "durations": [], "successes": 0}
-                    )
+                    agg = tool_agg.setdefault(tc.tool_name, {"count": 0, "durations": [], "successes": 0})
                     agg["count"] += 1
                     agg["durations"].append(tc.duration_ms)
                     if tc.success:
@@ -224,7 +256,9 @@ def create_router(db_path: str | None = None) -> APIRouter:
                 {
                     "tool_name": name,
                     "call_count": data["count"],
-                    "avg_duration_ms": round(sum(data["durations"]) / len(data["durations"]), 1) if data["durations"] else 0,
+                    "avg_duration_ms": round(sum(data["durations"]) / len(data["durations"]), 1)
+                    if data["durations"]
+                    else 0,
                     "success_rate": round(data["successes"] / data["count"], 3) if data["count"] else 1.0,
                 }
                 for name, data in tools
@@ -237,9 +271,7 @@ def create_router(db_path: str | None = None) -> APIRouter:
         for t in traces:
             for s in t.node_spans:
                 for llm in s.llm_calls:
-                    agg = model_agg.setdefault(
-                        llm.model, {"tokens": 0, "cost": 0.0, "calls": 0}
-                    )
+                    agg = model_agg.setdefault(llm.model, {"tokens": 0, "cost": 0.0, "calls": 0})
                     agg["tokens"] += llm.total_tokens
                     agg["cost"] += llm.cost_usd
                     agg["calls"] += 1
@@ -294,9 +326,7 @@ def create_router(db_path: str | None = None) -> APIRouter:
         traces = storage.list_runs(since=since, limit=min(limit, 1000))
         a, b = [], []
         for t in traces:
-            served = " ".join(
-                c.model.lower() for s in t.node_spans for c in s.llm_calls if c.model
-            )
+            served = " ".join(c.model.lower() for s in t.node_spans for c in s.llm_calls if c.model)
             if expected_a in served:
                 a.append(t)
             elif expected_b in served:
@@ -381,17 +411,23 @@ def create_router(db_path: str | None = None) -> APIRouter:
     def dispatch(call: MethodCall):
         handler = METHODS.get(call.method)
         if not handler:
-            raise HTTPException(400, detail={
-                "error": f"Unknown method: {call.method}",
-                "available_methods": sorted(METHODS.keys()),
-            })
+            raise HTTPException(
+                400,
+                detail={
+                    "error": f"Unknown method: {call.method}",
+                    "available_methods": sorted(METHODS.keys()),
+                },
+            )
         try:
             return {"result": handler(**call.args)}
         except TypeError as e:
-            raise HTTPException(422, detail={
-                "error": f"Invalid args for '{call.method}': {e}",
-                "expected_args": _get_method_args(handler),
-            })
+            raise HTTPException(
+                422,
+                detail={
+                    "error": f"Invalid args for '{call.method}': {e}",
+                    "expected_args": _get_method_args(handler),
+                },
+            )
 
     @router.get("/methods")
     def get_methods():
@@ -403,7 +439,13 @@ def create_router(db_path: str | None = None) -> APIRouter:
         args = {}
         for p in sig.parameters.values():
             ann = p.annotation
-            type_str = ann.__name__ if hasattr(ann, "__name__") else str(ann) if ann != inspect.Parameter.empty else "any"
+            type_str = (
+                ann.__name__
+                if hasattr(ann, "__name__")
+                else str(ann)
+                if ann != inspect.Parameter.empty
+                else "any"
+            )
             default = p.default if p.default != inspect.Parameter.empty else None
             args[p.name] = {"type": type_str, "default": default}
         return args
@@ -420,6 +462,8 @@ def _summarize(trace: RunTrace) -> dict:
         "duration_ms": round(trace.total_duration_ms, 1),
         "total_tokens": trace.total_tokens,
         "total_cost_usd": round(trace.total_cost_usd, 6),
+        "cost_estimate_complete": not trace.unpriced_models,
+        "unpriced_models": trace.unpriced_models,
         "total_filtered": trace.total_filtered,
         "nodes_visited": trace.nodes_visited,
         "conversation_id": trace.conversation_id,
@@ -449,6 +493,8 @@ def _summarize_active(trace, storage) -> dict:
         "duration_ms": round(trace.total_duration_ms, 1),
         "total_tokens": trace.total_tokens,
         "total_cost_usd": round(trace.total_cost_usd, 6),
+        "cost_estimate_complete": not trace.unpriced_models,
+        "unpriced_models": trace.unpriced_models,
         "total_filtered": trace.total_filtered,
         "nodes_visited": trace.nodes_visited,
         "status": storage.get_status(trace.run_id) or "running",
