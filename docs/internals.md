@@ -38,6 +38,7 @@ CLI (Typer)
 - `src/nodewatch/dashboard.py` — Textual TUI dashboard (`nodewatch dashboard`)
 - `src/nodewatch/abrun.py` — JSON-config A/B runner (HTTP + direct-model transports)
 - `src/nodewatch/inspector.py` — Static graph topology analysis
+- `src/nodewatch/evaluators/` — Generic LLM-judge interface + `TypeSafeEvaluator` (optional, `[typesafe]` extra)
 
 ## Dashboard sorting (`dashboard.py`)
 
@@ -185,6 +186,31 @@ Run JSON and API summaries expose `unpriced_models` and `cost_estimate_complete`
 Markdown run reports label incomplete cost estimates explicitly. Unknown models
 still contribute zero to the numeric subtotal; the coverage fields explain why
 that subtotal is not the full run cost. No rates are inferred for unknown models.
+
+## Evaluators (`evaluators/`)
+
+Removed as unused, domain-specific dead code in 0.2.0 (see CHANGELOG "Removed" — the
+extracted `GroundednessEvaluator`/`SafetyEvaluator` hardcoded BGC/biosafety wording and
+were never referenced by `runner.py` or `cli.py`). What's here now is a fresh, deliberately
+generic pair (`Evaluator` Protocol, `EvalResult`) plus one concrete judge,
+`TypeSafeEvaluator`, backed by the optional TypeSafe/Jev API. It ships no criteria of its
+own — the caller's `Choice`/`Score`/`Noul` question and `passed_when` carry all the domain
+logic, which is what makes it appropriate for the public repo where the old pair wasn't.
+
+Same "no silent degrade" convention as `abrun.py`'s model transport: a missing
+`typesafe_sdk` import or missing `TYPESAFE_API_KEY` raises a `RuntimeError` naming the fix,
+never a quiet skip. Like the old evaluators, this one is **not wired into `BenchmarkRunner`
+or the CLI** — call `.evaluate(trace)` yourself. See [docs/evaluators.md](evaluators.md).
+
+The default `trace_state` sends the query, answer, run error and captured tool previews,
+with output lengths and truncation flags. It excludes metadata and conversation IDs;
+callers can select/redact evidence with `state_fn`. Do not present a preview as a full
+source or treat a tool call's existence as proof of groundedness.
+
+`EvalResult` keeps the raw value, confidence and probabilities plus run ID and judge
+request metrics. `passed=None` is inconclusive; transport errors still propagate.
+Noul has no separate confidence/probability distribution, and missing usage stays
+`None`. Judge timing and usage never modify the agent trace or its accounting.
 
 ## A/B model benchmarking
 
@@ -366,6 +392,7 @@ cost accounting end-to-end you need a real `BaseChatModel` subclass returning `u
 - Optional: `pip install -e ".[server]"` for the FastAPI HTTP API (fastapi, uvicorn).
   **There is no `api` extra** — the name is `server`, and a wrong extra name only emits a
   pip warning, so `.[api]` silently installs nothing.
+- Optional: `pip install -e ".[typesafe]"` for `TypeSafeEvaluator` (see [evaluators.md](evaluators.md)).
 - No external infrastructure required (SQLite only)
 - `NODEWATCH_DB` — path to the SQLite database (default: `nodewatch.db`)
 - `NODEWATCH_API_TOKEN` — if set, all API routes require Bearer token auth

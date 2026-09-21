@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- **`nodewatch.evaluators`** — a generic LLM-judge evaluator interface (`Evaluator`,
+  `EvalResult`) and `TypeSafeEvaluator`, a judge backed by the optional TypeSafe/Jev API
+  (`pip install 'llm-nodewatch[typesafe]'`, requires `TYPESAFE_API_KEY`). This is not a return
+  of the domain-specific evaluators removed in 0.2.0: it ships no built-in criteria — the
+  caller supplies its own `Choice`/`Score`/`Noul` question and pass/fail policy. See
+  [docs/evaluators.md](docs/evaluators.md).
+- Evaluators receive the query, answer and stored tool evidence with output truncation
+  flags by default; `state_fn` selects or replaces that context. Results retain typed
+  values, probabilities, confidence, run ID and separate judge timing/token usage.
+  Pass policies can return `None` for inconclusive judgments. The evaluator guide
+  includes replaying saved traces and checking agreement with human labels.
+- Jev documentation includes API-key setup, all three question types, a complete
+  synthetic example, a constructor reference, replay instructions and troubleshooting.
+
 ### Fixed
 - Detect tool-error payloads wrapped in LangChain messages and MCP text blocks.
 - Report missing model prices in run JSON, API summaries and Markdown cost estimates.

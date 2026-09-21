@@ -14,6 +14,22 @@ Every variable the library itself reads.
 | `NODEWATCH_SESSIONS_DIR` | `./testing_sessions` | Base directory for [A/B testing sessions](benchmarking.md) |
 | `NODEWATCH_LOG_PATH` | *(unset)* | Log file tailed by the dashboard's Logs tab and `GET /logs` |
 | `NODEWATCH_DEBUG` | *(unset)* | Set `1` to include raw remote response bodies in error messages |
+| `NODEWATCH_TOOL_INPUT_CHARS` | `2000` | Maximum stored tool-input preview length; set before importing the tracker |
+| `NODEWATCH_TOOL_OUTPUT_CHARS` | `1000` | Maximum stored tool-output preview length; affects evidence available to [evaluators](evaluators.md#control-the-evidence) |
+| `TYPESAFE_API_KEY` | *(unset)* | Read by [`TypeSafeEvaluator`](evaluators.md) only — required unless you pass `api_key=`/`client=` explicitly. Nothing else in the library touches it |
+
+## Jev API key
+
+Create a key in the [TypeSafe console](https://console.typesafe.ai/), then set
+`TYPESAFE_API_KEY` in the evaluator process's environment or your local `.env`.
+It is separate from the Nodewatch remote/server tokens and your agent's provider keys.
+The [evaluator setup guide](evaluators.md#configure-the-api-key) covers terminal
+exports, `.env` loading, deployed services and checking presence without printing
+the value. `.env.example` includes a commented template.
+
+`python-dotenv` is optional. Install it when using `.env` and load the intended
+file explicitly in your application; the Jev example loads this repository's
+`.env`. Exported variables take precedence.
 
 ## `NODEWATCH_ENABLED` is not one of them
 

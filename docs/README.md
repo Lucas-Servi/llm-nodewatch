@@ -12,6 +12,7 @@ Start with the [project README](../README.md) for the pitch and a quick start.
 | [Dashboard](dashboard.md) | The Textual TUI — six tabs, sorting, keyboard shortcuts |
 | [MCP server](mcp.md) | Exposing traces to an AI assistant over stdio |
 | [A/B benchmarking](benchmarking.md) | Comparing graph variants and model versions |
+| [Jev evaluators](evaluators.md) | API-key setup, Choice/Score/Noul examples, evidence selection, result fields and replay |
 | [HTTP API](http-api.md) | The dispatcher endpoint, method registry, auth |
 | [Remote mode](remote.md) | Driving a remote server from a laptop |
 | [Pricing](pricing.md) | The bundled price table and how to override it |

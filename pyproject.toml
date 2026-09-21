@@ -57,6 +57,9 @@ ab-model = [
     "langchain-openai>=0.2.0",
     "langchain-aws>=0.2.0",
 ]
+typesafe = [
+    "typesafe-sdk>=0.7.0",
+]
 dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
@@ -66,6 +69,7 @@ dev = [
     "ruff>=0.6.0",
     "textual>=3.0.0",
     "mcp>=2,<3",
+    "typesafe-sdk>=0.7.0",
 ]
 
 [project.urls]

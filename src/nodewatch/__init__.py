@@ -12,6 +12,7 @@ from .abrun import (
 )
 from .charts import render_bar_chart, render_summary
 from .client import RemoteClient, get_remote_url
+from .evaluators import EvalResult, Evaluator, TypeSafeEvaluator, trace_state
 from .experiment import (
     ABExperiment,
     ExperimentQuestion,
@@ -65,6 +66,10 @@ __all__ = [
     "ToolCall",
     "is_filtered_stop",
     "classify_tool_error",
+    "Evaluator",
+    "EvalResult",
+    "TypeSafeEvaluator",
+    "trace_state",
     "SQLiteStorage",
     "trace_to_markdown",
     "comparison_to_markdown",

@@ -17,7 +17,7 @@
 
 nodewatch answers that. It attaches as a LangChain callback, reconstructs per-node
 token/cost/latency accounting from the callback stream, and writes it to one SQLite file —
-no graph changes, no account, no collector, nothing leaves your machine.
+no graph changes, account or collector needed for local tracing.
 
 ```
 ## Run: a1b2c3d4e5f6 | rag-agent | 2026-05-14 15:15
@@ -46,6 +46,9 @@ pip install "llm-nodewatch[client]"   # dashboard TUI + CLI, for a remote server
 
 Both roles can live in one install, or on separate machines — the CLI switches to remote
 mode automatically when `NODEWATCH_URL` is set.
+
+Optional [quality evaluators](docs/evaluators.md) use TypeSafe/Jev when explicitly
+called. They send the selected trace context to TypeSafe; ordinary tracking stays local.
 
 ## Quick start
 
@@ -82,7 +85,7 @@ you want per-node cost accounting with nothing to operate.
 |                              | nodewatch            | LangSmith     | Langfuse            | OpenLLMetry     |
 |------------------------------|----------------------|---------------|---------------------|-----------------|
 | Infrastructure               | one SQLite file      | SaaS account  | Postgres+ClickHouse | OTLP collector  |
-| Data leaves your machine     | never                | yes           | self-host option    | to a collector  |
+| Data leaves your machine     | optional remote evaluation | yes      | self-host option    | to a collector  |
 | Unit of aggregation          | **LangGraph node**   | span tree     | span tree           | span tree       |
 | Loop/iteration count/node    | **yes**              | derive it     | derive it           | derive it       |
 | Built-in A/B experiment runner | **yes**            | no            | no                  | no              |
@@ -110,6 +113,10 @@ Two things it gets right that are easy to get wrong, and worth checking in whate
 - **[A/B benchmarking](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/benchmarking.md)** — compare two model versions over one query suite,
   with cohorts identified by the model that *actually served* each run and only matched node
   paths compared
+- **Optional [Jev evaluators](docs/evaluators.md)** — judge recorded answers against
+  your criteria, with pass/fail/inconclusive results and separate evaluator metrics.
+  Start with [API-key setup](docs/evaluators.md#configure-the-api-key) and the
+  [runnable example](examples/jev_evaluators.py).
 - **An optional [HTTP API](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/http-api.md)** — mount the router in an existing FastAPI app
 
 ## Documentation
@@ -121,6 +128,7 @@ Two things it gets right that are easy to get wrong, and worth checking in whate
 | [Dashboard](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/dashboard.md) | The TUI, with screenshots |
 | [MCP server](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/mcp.md) | Tools and client configuration |
 | [A/B benchmarking](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/benchmarking.md) | Comparing graph variants and model versions |
+| [Jev evaluators](docs/evaluators.md) | Configure the API key, write criteria, inspect evidence and replay saved traces |
 | [HTTP API](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/http-api.md) | Endpoints and mounting |
 | [Remote mode](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/remote.md) | Driving a remote server from your laptop |
 | [Pricing](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/pricing.md) | The bundled table and how to override it |
