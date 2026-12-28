@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://github.com/Lucas-Servi/llm-nodewatch/actions/workflows/ci.yml"><img src="https://github.com/Lucas-Servi/llm-nodewatch/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
+  <a href="https://pypi.org/project/llm-nodewatch/"><img src="https://img.shields.io/pypi/v/llm-nodewatch" alt="PyPI"></a>
+  <a href="https://pypi.org/project/llm-nodewatch/"><img src="https://img.shields.io/pypi/pyversions/llm-nodewatch" alt="Python"></a>
   <a href="https://github.com/Lucas-Servi/llm-nodewatch/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
@@ -39,11 +40,10 @@ compute yourself.
 The distribution is **`llm-nodewatch`**; the import name and CLI are **`nodewatch`**.
 
 ```bash
-pip install "llm-nodewatch[client] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"
+pip install "llm-nodewatch[client]"
 ```
 
-It is not on PyPI yet, so this installs from GitHub (you need Python 3.11+ and `git`). The base
-package is the tracker, SQLite storage and CLI. Extras add the rest, and combine as
+Needs Python 3.11+. The base package is the tracker, SQLite storage and CLI. Extras add the rest, and combine as
 `[client,server]`:
 
 | Extra | Adds |

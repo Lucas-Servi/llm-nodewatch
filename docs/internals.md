@@ -258,7 +258,7 @@ prints the verification + per-question deltas (`_render_ab`, shared with `ab-com
   `ChatBedrockConverse`, lazily imported — NOT `init_chat_model`, which needs the `langchain`
   meta-package) with a `GraphTracker` attached so the call records like any run. The model
   transport is credential-gated (`ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/AWS creds + the provider
-  extra `pip install "llm-nodewatch[ab-model] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"`); a miss raises a clear `RuntimeError`.
+  extra `pip install "llm-nodewatch[ab-model]"`); a miss raises a clear `RuntimeError`.
 - **Two switch modes** (`experiment.switch_mode`, http only): `"per_request"` injects the model
   into each request body (needs `api.model_field`); `"manual"` is for servers whose model is fixed
   at startup — the runner calls a `pause_hook` before each phase so an operator can reconfigure +
@@ -328,7 +328,7 @@ print(nodewatch.comparison_to_markdown(report))
 
 Mount in any FastAPI app or run standalone:
 
-Requires the `server` extra (`pip install "llm-nodewatch[server] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"`).
+Requires the `server` extra (`pip install "llm-nodewatch[server]"`).
 
 ```python
 # Mount in existing app

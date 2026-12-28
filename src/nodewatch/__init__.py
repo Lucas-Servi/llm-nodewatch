@@ -105,4 +105,4 @@ __all__ = [
     "create_router",
 ]
 
-__version__ = "0.2.0"  # keep in sync with pyproject.toml (tests/test_version.py enforces it)
+__version__ = "0.3.0"  # keep in sync with pyproject.toml (tests/test_version.py enforces it)

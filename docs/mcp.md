@@ -3,7 +3,7 @@
 Expose your nodewatch data to an AI assistant via the [Model Context Protocol](https://modelcontextprotocol.io). The server runs locally over stdio and gives any MCP-compatible client full read access to your execution traces.
 
 ```bash
-pip install "llm-nodewatch[mcp] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"
+pip install "llm-nodewatch[mcp]"
 ```
 
 ## Launch
@@ -51,7 +51,7 @@ An assistant can drive the whole flow over MCP: `init_ab_session("opus48-vs-47")
 `run_model_ab(prompts=["What is the capital of France?", "Summarize relativity."], models=["claude-opus-4-8", "claude-opus-4-7"], session="opus48-vs-47")`
 — each writes a self-contained session folder (`config.json`, `runs.db`, `ab_<model>.json`,
 `results.json`). The run tools require provider credentials (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`
-/ AWS) and `pip install "llm-nodewatch[ab-model] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"`. If the config sets `pause_check` (or you pass
+/ AWS) and `pip install "llm-nodewatch[ab-model]"`. If the config sets `pause_check` (or you pass
 `pause_check=true` to `run_model_ab`), the run tool first returns `status: "confirmation_required"`
 with a preview and runs only when called again with `confirm=true` — a user gate before any spend.
 

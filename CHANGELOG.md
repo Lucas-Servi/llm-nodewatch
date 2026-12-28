@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-28
+
+First release on PyPI.
+
 ### Added
 - **`nodewatch.evaluators`** — a generic LLM-judge evaluator interface (`Evaluator`,
   `EvalResult`) and `TypeSafeEvaluator`, a judge backed by the optional TypeSafe/Jev API
@@ -35,8 +39,7 @@ All notable changes to this project are documented here. The format is based on
   their duration, and the error names the node that raised it.
 - Models reported only as `response_metadata["model_name"]` are now identified and priced, and
   Bedrock ids with `global.`, `apac.` or no routing prefix are attributed to Bedrock.
-- Documentation: install from GitHub until the package is on PyPI, quick start writes to the
-  database the CLI reads, and `list-runs` examples use `--limit`.
+- Documentation: the quick start writes to the database the CLI reads, and `list-runs` examples use `--limit`.
 
 ### Changed
 - Pricing table refreshed to 2026-12-28: adds Claude 5.x, GPT-5.6/6.x, GPT-4.1/4o and Gemini 3.x,
@@ -44,7 +47,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [0.2.0] — 2026-09-03
 
-First public release.
+First public release, on GitHub only.
 
 ### Fixed
 - **Cache-token accounting.** The tracker read cache usage from LangChain's `usage_metadata`
@@ -105,6 +108,7 @@ First public release.
   SQLite storage, Typer CLI, optional FastAPI HTTP API, and chart-ready data endpoints.
   Never published to PyPI.
 
-[Unreleased]: https://github.com/Lucas-Servi/llm-nodewatch/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/Lucas-Servi/llm-nodewatch/releases/tag/v0.2.0
+[Unreleased]: https://github.com/Lucas-Servi/llm-nodewatch/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Lucas-Servi/llm-nodewatch/releases/tag/v0.3.0
+[0.2.0]: https://github.com/Lucas-Servi/llm-nodewatch/commit/76ee228
 [0.1.0]: https://github.com/Lucas-Servi/llm-nodewatch/releases/tag/v0.1.0

@@ -15,7 +15,7 @@ Usage:
     python examples/langgraph_integration.py
 
 Requirements:
-    - pip install "llm-nodewatch[server] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"
+    - pip install "llm-nodewatch[server]"
     - langgraph, langchain-core, langchain-openai installed
     - OPENAI_API_KEY set (or swap for any LangChain-compatible LLM)
 """
