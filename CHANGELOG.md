@@ -42,6 +42,9 @@ First release on PyPI.
 - Documentation: the quick start writes to the database the CLI reads, and `list-runs` examples use `--limit`.
 
 ### Changed
+- Pricing table: adds Gemini 4 and Flash-Lite, Grok 4.3–4.7, DeepSeek Flash and V4 Pro, MiniMax M3
+  and M4, and gpt-oss on Groq; updates Mistral Large and Small. Newer Grok 4.x models were being
+  priced as the original Grok 4. Stored runs are re-priced, since costs are computed on read.
 - Pricing table refreshed to 2026-12-28: adds Claude 5.x, GPT-5.6/6.x, GPT-4.1/4o and Gemini 3.x,
   and corrects GPT-5.x, o3 and o4-mini. Costs are computed on read, so stored runs are re-priced.
 

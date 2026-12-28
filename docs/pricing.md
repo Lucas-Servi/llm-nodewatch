@@ -20,8 +20,10 @@ matches `us.anthropic.claude-opus-4-6-v1`). If cache prices are omitted, default
 `cache_read = input * 0.1`, `cache_creation = input * 1.25`.
 
 Only standard-tier rates are modelled. Long-context surcharges (Claude Haiku 5.5 above 100K prompt
-tokens, GPT-5.4 and later above 272K, Gemini 3.1 Pro above 200K), 1-hour cache writes, batch
-discounts and fast modes are not, so those calls are mis-estimated. Costs are computed when a run
+tokens, GPT-5.4 and later above 272K, Gemini 3.1 Pro and Grok 4.x above 200K,
+MiniMax M3 above 512K), 1-hour cache writes, batch
+discounts and fast modes are not, so those calls are mis-estimated. DeepSeek is priced
+at its peak rate; off-peak calls cost half. Costs are computed when a run
 is read, so changing the table also re-prices runs already stored.
 
 A model with no matching entry is reported at **$0** and logs a one-time warning — add it to a

@@ -170,6 +170,9 @@ def test_short_model(model, short):
         ("claude-fable-5-2", (8.0, 40.0, 0.2, 10.0)),
         ("claude-opus-4-20250514", (15.0, 75.0, 1.5, 18.75)),
         ("gpt-4o-mini", (0.15, 0.6, 0.075, 0.15)),
+        ("grok-4.7", (2.0, 6.0, 0.5, 2.0)),
+        ("gemini-2.5-flash-lite", (0.1, 0.4, 0.01, 0.1)),
+        ("MiniMax-M4-Highspeed", (1.6, 6.2, 0.1, 1.6)),
     ],
 )
 def test_specific_rows_win_over_their_family(model, prices):
