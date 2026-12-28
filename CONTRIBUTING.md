@@ -76,7 +76,7 @@ Two related invariants:
 4. Tag: `git tag vX.Y.Z`
 5. Push: `git push origin main --tags`
 
-The `release.yml` workflow builds the package, publishes to TestPyPI first, then to PyPI via
+The `release.yml` workflow runs the tests, builds the package and publishes it to PyPI via
 OIDC trusted publishing (no API token needed).
 
 ## Reporting security issues
