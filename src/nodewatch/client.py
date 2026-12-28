@@ -109,6 +109,12 @@ class RemoteClient:
             return {"access_token": self._token}
         return {}
 
+    def _headers(self) -> dict:
+        """Bearer header if authenticated — what a server with NODEWATCH_API_TOKEN set requires."""
+        if self._token:
+            return {"Authorization": f"Bearer {self._token}"}
+        return {}
+
     def _dispatch_url(self) -> str:
         """URL for the dispatch endpoint."""
         if "nodewatch-dispatch" not in self.base_url and "/nodewatch" not in self.base_url:
@@ -129,7 +135,9 @@ class RemoteClient:
         """Call a remote API method. Retries once on auth errors."""
         payload = {"method": method, "args": {k: v for k, v in args.items() if v is not None}}
         try:
-            resp = requests.post(self._dispatch_url(), json=payload, params=self._params(), timeout=30)
+            resp = requests.post(
+                self._dispatch_url(), json=payload, params=self._params(), headers=self._headers(), timeout=30
+            )
         except requests.exceptions.ConnectionError as e:
             raise ConnectionError(f"Cannot reach server ({self.base_url}): {e}") from e
         except requests.exceptions.Timeout as e:
@@ -137,6 +145,8 @@ class RemoteClient:
         if resp.status_code in (400, 422):
             logger.debug("Remote API error (%d): %s", resp.status_code, resp.text)
             raise RuntimeError(f"Remote API error ({resp.status_code}); set NODEWATCH_DEBUG=1 for details")
+        if resp.status_code == 404 and _is_unknown_run(resp):
+            raise RuntimeError(f"Run {args.get('run_id')} not found")
         resp.raise_for_status()
         body = resp.json()
         if "data" in body:
@@ -185,7 +195,9 @@ class RemoteClient:
     def get_methods(self) -> dict:
         """Fetch available API methods."""
         try:
-            resp = requests.get(self._methods_url(), params=self._params(), timeout=10)
+            resp = requests.get(
+                self._methods_url(), params=self._params(), headers=self._headers(), timeout=10
+            )
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
             raise ConnectionError(f"Cannot reach server ({self.base_url})") from e
         resp.raise_for_status()
@@ -223,6 +235,15 @@ class RemoteClient:
 
     def close(self):
         pass
+
+
+def _is_unknown_run(resp: Any) -> bool:
+    """True if a 404 is the API's "Run <id> not found", as opposed to a wrong URL."""
+    try:
+        detail = resp.json().get("detail")
+    except (ValueError, AttributeError):
+        return False
+    return isinstance(detail, str) and detail.startswith("Run ")
 
 
 def _summary_to_trace(data: dict) -> RunTrace:

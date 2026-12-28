@@ -19,7 +19,7 @@ from textual.containers import VerticalScroll
 from textual.widgets import DataTable, Footer, Header, Static, TabbedContent, TabPane, Tabs, Tree
 
 from .models import RunTrace
-from .stats import compute_conversation_stats, compute_summary
+from .stats import _short_model, compute_conversation_stats, compute_summary
 
 
 class InspectorTree(Tree):
@@ -40,14 +40,6 @@ class InspectorTree(Tree):
                 self.cursor_node.collapse()
             elif self.cursor_node.parent:
                 self.action_cursor_parent()
-
-
-def _short_model(model: str) -> str:
-    import re
-    if not model:
-        return "-"
-    m = re.search(r"(opus|sonnet|haiku)-(\d+-\d+)", model.lower())
-    return f"{m.group(1)}-{m.group(2)}" if m else model
 
 
 def _fmt_dur(ms: float) -> str:
@@ -508,7 +500,7 @@ class NodewatchDashboard(App):
         tree.root.expand()
 
         for span in trace.node_spans:
-            model = _short_model(span.llm_calls[0].model if span.llm_calls else "")
+            model = _short_model(span.llm_calls[0].model if span.llm_calls else "") or "-"
             inp = f"{span.total_input_tokens:,}" if span.total_input_tokens > 0 else "-"
             out = f"{span.total_output_tokens:,}" if span.total_output_tokens > 0 else "-"
             cost = f"${span.total_cost_usd:.3f}" if span.total_cost_usd > 0 else "-"

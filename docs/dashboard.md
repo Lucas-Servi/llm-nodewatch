@@ -65,7 +65,7 @@ refetching, and survives a refresh.
 ## Install & run
 
 ```bash
-pip install "llm-nodewatch[client]"
+pip install "llm-nodewatch[client] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"
 export NODEWATCH_URL=https://your-server/api/nodewatch
 nodewatch dashboard
 ```

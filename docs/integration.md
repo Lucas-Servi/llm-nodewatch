@@ -311,7 +311,7 @@ class ChatbotService:
 Once traces are stored, use the CLI or dashboard to explore them:
 
 ```bash
-nodewatch list-runs --last 5          # see recent runs
+nodewatch list-runs --limit 5          # see recent runs
 nodewatch inspect <run_id>            # per-node breakdown
 nodewatch report --graph my-agent     # aggregate stats
 nodewatch dashboard                   # interactive TUI

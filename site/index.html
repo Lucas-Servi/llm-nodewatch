@@ -34,7 +34,6 @@
   </a>
   <nav class="rail-nav" aria-label="Project links">
     <a href="https://github.com/Lucas-Servi/llm-nodewatch">GitHub</a>
-    <a href="https://pypi.org/project/llm-nodewatch/">PyPI</a>
     <a href="https://github.com/Lucas-Servi/llm-nodewatch/tree/main/docs">Docs</a>
   </nav>
 </header>
@@ -97,8 +96,8 @@
     </p>
 
     <div class="install">
-      <code id="install-cmd" tabindex="0">pip install "llm-nodewatch[server]"</code>
-      <button type="button" id="copy" class="copy" data-copy="pip install &quot;llm-nodewatch[server]&quot;">Copy</button>
+      <code id="install-cmd" tabindex="0">pip install "llm-nodewatch[client] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"</code>
+      <button type="button" id="copy" class="copy" data-copy="pip install &quot;llm-nodewatch[client] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git&quot;">Copy</button>
     </div>
   </section>
 
@@ -114,7 +113,7 @@ result = <span class="k">await</span> graph.ainvoke(
 )
 
 trace = tracker.finalize(query=q)
-nodewatch.SQLiteStorage(<span class="s">"runs.db"</span>).save(trace)</code></pre>
+nodewatch.SQLiteStorage().save(trace)</code></pre>
       <div class="prose">
         <p>
           <code>tracker.config</code> is just <code>{"callbacks": [tracker]}</code>, so your graph
@@ -201,7 +200,6 @@ nodewatch.SQLiteStorage(<span class="s">"runs.db"</span>).save(trace)</code></pr
 <footer class="foot">
   <div class="foot-links">
     <a href="https://github.com/Lucas-Servi/llm-nodewatch">Source</a>
-    <a href="https://pypi.org/project/llm-nodewatch/">PyPI</a>
     <a href="https://github.com/Lucas-Servi/llm-nodewatch/tree/main/docs">Documentation</a>
     <a href="https://github.com/Lucas-Servi/llm-nodewatch/blob/main/CHANGELOG.md">Changelog</a>
     <a href="https://github.com/Lucas-Servi/llm-nodewatch/issues">Issues</a>

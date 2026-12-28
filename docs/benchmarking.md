@@ -65,7 +65,7 @@ same prompts, with the model isolated as the only variable:
 
   - **`model`** — call the model **directly** via its provider client (Anthropic / OpenAI /
     Bedrock), no server required. The most self-contained option; needs credentials in the
-    environment and `pip install "llm-nodewatch[ab-model]"`. ⚠ Incurs real API cost.
+    environment and `pip install "llm-nodewatch[ab-model] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"`. ⚠ Incurs real API cost.
   - **`http`** — POST each prompt to your agent API (field names are config-driven; `${VAR}` in
     the URL/headers/body is expanded from the environment). Use `switch_mode: "per_request"` when
     the API selects the model from the request body, or `"manual"` when the model is fixed at

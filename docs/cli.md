@@ -32,7 +32,7 @@ Reads directly from a SQLite database file:
 
 ```bash
 export NODEWATCH_DB=./runs.db
-nodewatch list-runs --last 5
+nodewatch list-runs --limit 5
 ```
 
 ## Remote mode
@@ -41,18 +41,18 @@ Queries a remote nodewatch API server (see [remote mode](remote.md) for setup):
 
 ```bash
 # Configured via .env (NODEWATCH_URL + auth)
-nodewatch list-runs --last 5
+nodewatch list-runs --limit 5
 ```
 
 ## Switching between modes
 
 ```bash
 # Force local mode even if NODEWATCH_URL is set
-nodewatch --local list-runs --last 5
+nodewatch --local list-runs --limit 5
 nodewatch -L report --last 10
 
 # Remote is the default when NODEWATCH_URL is configured
-nodewatch list-runs --last 5
+nodewatch list-runs --limit 5
 ```
 
 ## `nodewatch list-runs`
@@ -61,7 +61,7 @@ Display a table of stored runs with key metrics. Use filters to narrow results.
 
 ```bash
 nodewatch list-runs                         # All recent runs (default: 20)
-nodewatch list-runs --graph v2 --last 10    # Last 10 runs of graph "v2"
+nodewatch list-runs --graph v2 --limit 10    # Last 10 runs of graph "v2"
 nodewatch list-runs --since 2026-05-01      # Runs after a specific date
 ```
 

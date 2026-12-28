@@ -24,6 +24,23 @@ All notable changes to this project are documented here. The format is based on
 ### Fixed
 - Detect tool-error payloads wrapped in LangChain messages and MCP text blocks.
 - Report missing model prices in run JSON, API summaries and Markdown cost estimates.
+- A failed `SQLiteStorage.save` rolls back. It used to delete the run's existing node, LLM and
+  tool rows and leave the database write-locked. Metadata that JSON can't represent (datetimes,
+  UUIDs) is now stored as text instead of failing the save.
+- Remote mode sends the token as an `Authorization: Bearer` header, so it works against a server
+  with `NODEWATCH_API_TOKEN` set. Run-id prefixes also resolve remotely instead of raising on 404.
+- Run JSON includes `cache_creation_tokens` and `final_response`. Without them, remote runs
+  under-reported cost and showed no answer.
+- LangGraph interrupts and parent commands are no longer recorded as run errors. Failed nodes keep
+  their duration, and the error names the node that raised it.
+- Models reported only as `response_metadata["model_name"]` are now identified and priced, and
+  Bedrock ids with `global.`, `apac.` or no routing prefix are attributed to Bedrock.
+- Documentation: install from GitHub until the package is on PyPI, quick start writes to the
+  database the CLI reads, and `list-runs` examples use `--limit`.
+
+### Changed
+- Pricing table refreshed to 2026-12-28: adds Claude 5.x, GPT-5.6/6.x, GPT-4.1/4o and Gemini 3.x,
+  and corrects GPT-5.x, o3 and o4-mini. Costs are computed on read, so stored runs are re-priced.
 
 ## [0.2.0] — 2026-09-03
 

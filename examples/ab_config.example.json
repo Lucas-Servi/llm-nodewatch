@@ -1,5 +1,5 @@
 {
-  "_comment": "A/B model benchmark over an HTTP agent API. Run with: nodewatch ab-run --config examples/ab_config.example.json --local --db nodewatch.db. The target API must be nodewatch-instrumented and writing traces to the same --db. ${VAR} is expanded from the environment so no secrets live in this file.",
+  "_comment": "A/B model benchmark over an HTTP agent API. Run with: nodewatch --local ab-run --config examples/ab_config.example.json --db nodewatch.db. The target API must be nodewatch-instrumented and writing traces to the same --db. ${VAR} is expanded from the environment so no secrets live in this file.",
 
   "transport": "http",
 

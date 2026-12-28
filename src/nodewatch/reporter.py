@@ -126,6 +126,7 @@ def trace_to_json(trace: RunTrace) -> dict:
         "total_tool_calls": trace.total_tool_calls,
         "total_llm_calls": trace.total_llm_calls,
         "total_filtered": trace.total_filtered,
+        "final_response": trace.final_response,
         "error": trace.error,
         "metadata": trace.metadata,
         "node_spans": [
@@ -148,6 +149,7 @@ def trace_to_json(trace: RunTrace) -> dict:
                         "output_tokens": c.output_tokens,
                         "thinking_tokens": c.thinking_tokens,
                         "cache_read_tokens": c.cache_read_tokens,
+                        "cache_creation_tokens": c.cache_creation_tokens,
                         "duration_ms": c.duration_ms,
                         "stop_reason": c.stop_reason,
                         "content_filtered": c.content_filtered,

@@ -51,7 +51,7 @@ Use `GET /methods` to discover all available methods and their arguments.
 | `chart_v1_vs_v2` | `since?`, `limit?` | Graph variant comparison |
 | `get_active_runs` | *(none)* | Currently executing runs (live mode) |
 | `get_run_live` | `run_id` | Full trace with status metadata |
-| `get_logs` | `lines?` | Tail of the file named by `NODEWATCH_LOG_PATH`; backs the dashboard's Logs tab |
+| `get_logs` | `position?` | Tail of the file named by `NODEWATCH_LOG_PATH`; backs the dashboard's Logs tab |
 | `ab_compare` | `expected_a?`, `expected_b?`, `since?`, `limit?` | A/B model comparison (served-model cohorts) |
 
 That is the complete registry — `GET /methods` returns the same list with argument names, so

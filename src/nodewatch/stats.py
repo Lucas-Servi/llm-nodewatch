@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -9,10 +10,11 @@ from .models import RunTrace
 
 
 def _short_model(model: str) -> str:
-    import re
+    """Shorten a Claude id: 'us.anthropic.claude-opus-4-6-v1' → 'opus-4-6'. Others pass through."""
     if not model:
         return ""
-    m = re.search(r"(opus|sonnet|haiku)-(\d+-\d+)", model.lower())
+    # The minor version is optional ("sonnet-5"), and a date suffix is not one ("opus-4-20250514").
+    m = re.search(r"(opus|sonnet|haiku|fable|mythos)-(\d{1,2}(?:-\d{1,2})?)(?!\d)", model.lower())
     return f"{m.group(1)}-{m.group(2)}" if m else model
 
 

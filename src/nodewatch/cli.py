@@ -17,7 +17,7 @@ from .charts import fmt_cost, fmt_latency, fmt_tokens, render_bar_chart, render_
 from .client import RemoteClient, get_remote_url
 from .models import trace_matches_conversation
 from .reporter import trace_to_json, trace_to_markdown, traces_to_json
-from .stats import compute_ab_comparison, compute_summary, extract_chart_data
+from .stats import _short_model, compute_ab_comparison, compute_summary, extract_chart_data
 from .storage.sqlite import SQLiteStorage
 
 app = typer.Typer(name="nodewatch", help="LangGraph agent observability: track tokens, cost, and latency per node.")
@@ -232,11 +232,7 @@ def inspect(
 
 def _short_model_name(model: str) -> str:
     """Shorten model for display: 'us.anthropic.claude-opus-4-6-v1' → 'opus-4-6'."""
-    import re
-    if not model:
-        return "-"
-    m = re.search(r"(opus|sonnet|haiku)-(\d+-\d+)", model.lower())
-    return f"{m.group(1)}-{m.group(2)}" if m else model
+    return _short_model(model) or "-"
 
 
 def _render_inspect(trace) -> None:
@@ -829,7 +825,7 @@ def mcp_command(
         from .mcp_server import run_mcp_server
     except ImportError:
         console.print("[red]MCP SDK is required.[/red]")
-        console.print("[dim]Install with: pip install 'mcp>=1.0'[/dim]")
+        console.print("[dim]Install with: pip install 'llm-nodewatch\\[mcp]'[/dim]")
         raise typer.Exit(1)
     run_mcp_server()
 

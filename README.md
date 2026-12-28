@@ -4,8 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Lucas-Servi/llm-nodewatch/actions/workflows/ci.yml"><img src="https://github.com/Lucas-Servi/llm-nodewatch/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pypi.org/project/llm-nodewatch/"><img src="https://img.shields.io/pypi/v/llm-nodewatch" alt="PyPI"></a>
-  <a href="https://pypi.org/project/llm-nodewatch/"><img src="https://img.shields.io/pypi/pyversions/llm-nodewatch" alt="Python"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
   <a href="https://github.com/Lucas-Servi/llm-nodewatch/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
@@ -40,14 +39,25 @@ compute yourself.
 The distribution is **`llm-nodewatch`**; the import name and CLI are **`nodewatch`**.
 
 ```bash
-pip install "llm-nodewatch[server]"   # tracker + SQLite + optional HTTP API
-pip install "llm-nodewatch[client]"   # dashboard TUI + CLI, for a remote server
+pip install "llm-nodewatch[client] @ git+https://github.com/Lucas-Servi/llm-nodewatch.git"
 ```
+
+It is not on PyPI yet, so this installs from GitHub (you need Python 3.11+ and `git`). The base
+package is the tracker, SQLite storage and CLI. Extras add the rest, and combine as
+`[client,server]`:
+
+| Extra | Adds |
+|---|---|
+| `client` | Dashboard TUI, and remote mode for the CLI |
+| `server` | [HTTP API](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/http-api.md) |
+| `mcp` | [MCP server](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/mcp.md) |
+| `ab-model` | Provider clients for [A/B runs](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/benchmarking.md) that call models directly |
+| `typesafe` | [Jev evaluators](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/evaluators.md) |
 
 Both roles can live in one install, or on separate machines — the CLI switches to remote
 mode automatically when `NODEWATCH_URL` is set.
 
-Optional [quality evaluators](docs/evaluators.md) use TypeSafe/Jev when explicitly
+Optional [quality evaluators](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/evaluators.md) use TypeSafe/Jev when explicitly
 called. They send the selected trace context to TypeSafe; ordinary tracking stays local.
 
 ## Quick start
@@ -61,7 +71,7 @@ result = await graph.ainvoke(state, config=tracker.config)
 trace = tracker.finalize(query="input query", final_response=result["output"])
 
 # 2. Persist
-storage = nodewatch.SQLiteStorage("runs.db")
+storage = nodewatch.SQLiteStorage()   # ./nodewatch.db, where the CLI looks by default
 storage.save(trace)
 
 # 3. View the per-node breakdown
@@ -69,7 +79,8 @@ print(nodewatch.trace_to_markdown(trace))
 ```
 
 That's the whole integration. `tracker.config` is just `{"callbacks": [tracker]}`, so your
-graph is untouched. Then explore from the terminal:
+graph is untouched. Then explore from the terminal, in the same
+directory (or pass `--db path/to/file.db`):
 
 ```bash
 nodewatch list-runs --limit 10
@@ -113,10 +124,10 @@ Two things it gets right that are easy to get wrong, and worth checking in whate
 - **[A/B benchmarking](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/benchmarking.md)** — compare two model versions over one query suite,
   with cohorts identified by the model that *actually served* each run and only matched node
   paths compared
-- **Optional [Jev evaluators](docs/evaluators.md)** — judge recorded answers against
+- **Optional [Jev evaluators](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/evaluators.md)** — judge recorded answers against
   your criteria, with pass/fail/inconclusive results and separate evaluator metrics.
-  Start with [API-key setup](docs/evaluators.md#configure-the-api-key) and the
-  [runnable example](examples/jev_evaluators.py).
+  Start with [API-key setup](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/evaluators.md#configure-the-api-key) and the
+  [runnable example](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/examples/jev_evaluators.py).
 - **An optional [HTTP API](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/http-api.md)** — mount the router in an existing FastAPI app
 
 ## Documentation
@@ -128,7 +139,7 @@ Two things it gets right that are easy to get wrong, and worth checking in whate
 | [Dashboard](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/dashboard.md) | The TUI, with screenshots |
 | [MCP server](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/mcp.md) | Tools and client configuration |
 | [A/B benchmarking](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/benchmarking.md) | Comparing graph variants and model versions |
-| [Jev evaluators](docs/evaluators.md) | Configure the API key, write criteria, inspect evidence and replay saved traces |
+| [Jev evaluators](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/evaluators.md) | Configure the API key, write criteria, inspect evidence and replay saved traces |
 | [HTTP API](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/http-api.md) | Endpoints and mounting |
 | [Remote mode](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/remote.md) | Driving a remote server from your laptop |
 | [Pricing](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/pricing.md) | The bundled table and how to override it |

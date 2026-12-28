@@ -110,7 +110,12 @@ class SQLiteStorage:
             c.execute("ALTER TABLE tool_calls ADD COLUMN output_size INTEGER DEFAULT 0")
 
     def save(self, trace: RunTrace, status: str = "done") -> None:
-        with self._write_lock:
+        # Metadata is caller-supplied, so stringify anything JSON can't represent (datetimes,
+        # UUIDs) rather than losing the run over it.
+        metadata_json = json.dumps(trace.metadata, default=str)
+        # `with self._conn` commits, or rolls back if any statement fails. Without the rollback
+        # a failed save left the run's old rows deleted and the database write-locked.
+        with self._write_lock, self._conn:
             now = datetime.now(timezone.utc).isoformat()
             c = self._conn.cursor()
 
@@ -128,7 +133,7 @@ class SQLiteStorage:
                     trace.total_duration_ms,
                     trace.final_response,
                     trace.error,
-                    json.dumps(trace.metadata),
+                    metadata_json,
                     trace.conversation_id,
                     status,
                     now,
@@ -150,8 +155,6 @@ class SQLiteStorage:
                         "INSERT INTO tool_calls (run_id, node_name, tool_name, duration_ms, success, error, input, output_preview, output_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (trace.run_id, tc.node_name, tc.tool_name, tc.duration_ms, int(tc.success), tc.error, tc.input, tc.output_preview, tc.output_size),
                     )
-
-            self._conn.commit()
 
     def load(self, run_id: str) -> RunTrace | None:
         c = self._conn.cursor()

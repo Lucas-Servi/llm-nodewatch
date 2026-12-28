@@ -12,6 +12,7 @@ from uuid import UUID
 
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
+from langgraph.errors import GraphBubbleUp
 
 from .models import LLMCall, NodeSpan, RunTrace, ToolCall, classify_tool_error
 
@@ -36,8 +37,9 @@ def _detect_provider(model: str) -> str:
     """
     m = model.lower()
     if "claude" in m or "anthropic" in m:
-        # Bedrock-served Claude ids carry a region routing prefix (us./eu./ap.).
-        return "bedrock" if any(p in m for p in ("us.", "eu.", "ap.")) else "anthropic"
+        # Bedrock ids read "anthropic.claude-…", usually behind a routing prefix
+        # (us./eu./apac./global.).
+        return "bedrock" if "anthropic." in m else "anthropic"
     if "gpt" in m or "o3" in m or "o4" in m:
         return "openai"
     if "gemini" in m or "google" in m:
@@ -241,6 +243,16 @@ class GraphTracker(BaseCallbackHandler):
     ) -> None:
         with self._lock:
             node_name = self._run_to_node.get(run_id, "__unknown__")
+            if node_name in self._node_spans:
+                self._node_spans[node_name].end_time = time.time()
+            # LangGraph raises these for control flow — interrupt() pausing for a human,
+            # Command(graph=PARENT) — so they are not failures.
+            if isinstance(error, GraphBubbleUp):
+                return
+            # A node's exception is reported again by the graph itself, which resolves to
+            # no node. Keep the first report: it is the one that names the culprit.
+            if node_name == "__unknown__" and self._error:
+                return
             self._error = f"[{node_name}] {type(error).__name__}: {error}"
 
     # ── LLM events ────────────────────────────────────────────────────────────
@@ -320,7 +332,8 @@ class GraphTracker(BaseCallbackHandler):
         if not model and response.generations and response.generations[0]:
             gen = response.generations[0][0]
             if hasattr(gen, "message") and hasattr(gen.message, "response_metadata"):
-                model = (gen.message.response_metadata or {}).get("model_id", "")
+                rm = gen.message.response_metadata or {}
+                model = rm.get("model_id") or rm.get("model_name") or rm.get("model") or ""
 
         # Detect provider from the model identifier (see _detect_provider).
         provider = _detect_provider(model)

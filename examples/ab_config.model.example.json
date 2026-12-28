@@ -1,5 +1,5 @@
 {
-  "_comment": "A/B benchmark that calls the models DIRECTLY (no server) via their LangChain client. The most self-contained option: just set credentials in the environment. Run with: nodewatch ab-run --config examples/ab_config.model.example.json --local --db nodewatch.db. NOTE: this calls the models and incurs real API cost.",
+  "_comment": "A/B benchmark that calls the models DIRECTLY (no server) via their LangChain client. The most self-contained option: just set credentials in the environment. Run with: nodewatch --local ab-run --config examples/ab_config.model.example.json --db nodewatch.db. NOTE: this calls the models and incurs real API cost.",
 
   "transport": "model",
 

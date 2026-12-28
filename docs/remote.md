@@ -32,12 +32,15 @@ The auto-login option calls `your_package.auth.get_token()` which should return 
 Once `.env` is configured, all CLI commands work transparently against the remote server:
 
 ```bash
-nodewatch list-runs --last 5
+nodewatch list-runs --limit 5
 nodewatch report --graph v2 --last 10
 nodewatch inspect <run_id>
 ```
 
-The `--db` flag is ignored in remote mode. The access token is appended as `?access_token=<token>` to all API requests.
+The `--db` flag is ignored in remote mode. The access token is sent with every request as an
+`Authorization: Bearer <token>` header, and also as `?access_token=<token>` for gateways that
+read it from the query string. Query strings end up in access logs, so use HTTPS and treat those
+logs as sensitive.
 
 ## Authentication resolution order
 
