@@ -13,16 +13,17 @@
   "use strict";
 
   /* The documented example run from the project README, so this page cannot
-     drift from the product's own numbers. Per-node `tokens` is input+output. */
+     drift from the product's own numbers. Per-node `tokens` is input+output;
+     costs are unrounded, at the bundled Opus 5.6 / Sonnet 5.6 rates. */
   var TRACE = {
     nodes: [
-      { name: "planner",    tokens: 9600,  loops: 1, tools: 0, cost: 0.23 },
+      { name: "planner",    tokens: 9600,  loops: 1, tools: 0, cost: 0.0608 },
       { name: "retriever",  tokens: 0,     loops: 1, tools: 3, cost: 0.00 },
-      { name: "analyzer",   tokens: 25900, loops: 2, tools: 1, cost: 0.42 },
-      { name: "summarizer", tokens: 9700,  loops: 1, tools: 0, cost: 0.20 }
+      { name: "analyzer",   tokens: 25900, loops: 2, tools: 1, cost: 0.0822 },
+      { name: "summarizer", tokens: 9700,  loops: 1, tools: 0, cost: 0.0322 }
     ],
     totalTokens: 45200,
-    totalCost: 0.85,
+    totalCost: 0.1752,
     totalSeconds: 12.3
   };
 

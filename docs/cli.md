@@ -71,9 +71,9 @@ Example output:
 ┌──────────────┬───────────┬──────────────────────────┬──────────┬─────────┬────────┬──────────────────┐
 │ Run ID       │ Graph     │ Query                    │ Duration │  Tokens │   Cost │ Date             │
 ├──────────────┼───────────┼──────────────────────────┼──────────┼─────────┼────────┼──────────────────┤
-│ a1b2c3d4e5f6 │ rag-agent │ What are the key findin  │    12.3s │  45,200 │ $0.850 │ 2026-05-14 15:15 │
-│ 7c4e2af91b03 │ rag-agent │ Summarize the quarterly  │     8.1s │  32,400 │ $0.620 │ 2026-05-14 14:02 │
-│ f9e8d7c6b5a4 │ qa-bot    │ How do I reset my passw  │     2.4s │   8,900 │ $0.120 │ 2026-05-14 12:45 │
+│ a1b2c3d4e5f6 │ rag-agent │ What are the key findin  │    12.3s │  45,200 │ $0.175 │ 2026-12-28 15:15 │
+│ 7c4e2af91b03 │ rag-agent │ Summarize the quarterly  │     8.1s │  32,400 │ $0.141 │ 2026-12-28 14:02 │
+│ f9e8d7c6b5a4 │ qa-bot    │ How do I reset my passw  │     2.4s │   8,900 │ $0.030 │ 2026-12-28 12:45 │
 └──────────────┴───────────┴──────────────────────────┴──────────┴─────────┴────────┴──────────────────┘
 ```
 
@@ -96,12 +96,12 @@ nodewatch inspect a1b2c3d4e5f6
 Example output:
 
 ```
-## Run: a1b2c3d4e5f6 | rag-agent | 2026-05-14 15:15
+## Run: a1b2c3d4e5f6 | rag-agent | 2026-12-28 15:15
 
 **Query**: What are the key findings in the latest report?
 **Duration**: 12.3s
 **Tokens**: 38,400/6,800 (total: 45,200)
-**Cost**: $0.85
+**Cost**: $0.18
 **Tool calls**: 4
 **LLM calls**: 5
 
@@ -109,10 +109,10 @@ Example output:
 
 | Node                   | Model        | Tokens (in/out) | Duration | Loops | Tools | Cost   |
 |------------------------|--------------|-----------------|----------|-------|-------|--------|
-| planner                | opus-4-6     | 8,200/1,400     | 3.2s     | 1     | 0     | $0.23  |
+| planner                | opus-5-6     | 8,200/1,400     | 3.2s     | 1     | 0     | $0.06  |
 | retriever              | -            | 0/0             | 1.8s     | 1     | 3     | $0.00  |
-| analyzer               | sonnet-4-6   | 22,100/3,800    | 5.1s     | 2     | 1     | $0.42  |
-| summarizer             | sonnet-4-6   | 8,100/1,600     | 2.2s     | 1     | 0     | $0.20  |
+| analyzer               | sonnet-5-6   | 22,100/3,800    | 5.1s     | 2     | 1     | $0.08  |
+| summarizer             | sonnet-5-6   | 8,100/1,600     | 2.2s     | 1     | 0     | $0.03  |
 ```
 
 ---
@@ -135,7 +135,7 @@ Example output:
 │ Input tokens   │                  38,400  │                  26,800  │   -11,600    │
 │ Output tokens  │                   6,800  │                   5,600  │    -1,200    │
 │ Total tokens   │                  45,200  │                  32,400  │   -12,800    │
-│ Cost           │                  $0.8500 │                  $0.6200 │    -$0.2300  │
+│ Cost           │                  $0.1752 │                  $0.1406 │    -$0.0346  │
 │ Tool calls     │                       4  │                       2  │         -2   │
 │ LLM calls      │                       5  │                       3  │         -2   │
 │ Nodes          │                       4  │                       3  │         -1   │
@@ -162,30 +162,30 @@ Example output:
                        Summary (5 runs)
 ═══════════════════════════════════════════════════════════════
 
-  Avg Cost:          $0.53    (min: $0.12, max: $1.02)
-  Avg Tokens:       38,640    (min: 8,900, max: 52,900)
-  Avg Latency:       8.7s     (min: 2.4s, max: 18.5s)
+  Avg Cost:          $0.19    (min: $0.03, max: $0.30)
+  Avg Tokens:       38,640    (min: 8,900, max: 53,800)
+  Avg Latency:       9.3s     (min: 2.4s, max: 18.5s)
   Total Runs:   5
   Errors:       0/5
 
   Model Breakdown:
-    opus-4-6   │    98,400 tokens │ $1.84
-    sonnet-4-6 │    94,800 tokens │ $0.81
+    opus-5-6   │    98,400 tokens │ $0.62
+    sonnet-5-6 │    94,800 tokens │ $0.31
 
   Efficiency:
-    Throughput:     4,440 tokens/s (avg)
-    Cost/1k tok:    $0.0137
+    Throughput:     4,155 tokens/s (avg)
+    Cost/1k tok:    $0.0048
     Tool calls:     18 total (94% success)
 
 ───────────────────────────────────────────────────────────────
 
 Cost per Run
 ────────────────────────────────────────────────
-  a1b2c3 │ ████████████████████████ $0.85
-  7c4e2a │ ██████████████████ $0.62
-  f9e8d7 │ ███ $0.12
-  b3d1e5 │ ██████████████████████████████ $1.02
-  c8f2a9 │ ████████████████████████████ $0.95
+  a1b2c3 │ █████████████████ $0.18
+  7c4e2a │ ██████████████ $0.14
+  f9e8d7 │ ███ $0.03
+  b3d1e5 │ █████████████████████████████ $0.29
+  c8f2a9 │ ██████████████████████████████ $0.30
 ────────────────────────────────────────────────
 
 Tokens per Run

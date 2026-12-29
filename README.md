@@ -20,19 +20,19 @@ token/cost/latency accounting from the callback stream, and writes it to one SQL
 no graph changes, account or collector needed for local tracing.
 
 ```
-## Run: a1b2c3d4e5f6 | rag-agent | 2026-05-14 15:15
+## Run: a1b2c3d4e5f6 | rag-agent | 2026-12-28 15:15
 
-**Duration**: 12.3s   **Tokens**: 38,400/6,800   **Cost**: $0.85
+**Duration**: 12.3s   **Tokens**: 38,400/6,800   **Cost**: $0.18
 
 | Node        | Model      | Tokens (in/out) | Duration | Loops | Tools | Cost   |
 |-------------|------------|-----------------|----------|-------|-------|--------|
-| planner     | opus-4-6   | 8,200/1,400     | 3.2s     | 1     | 0     | $0.23  |
+| planner     | opus-5-6   | 8,200/1,400     | 3.2s     | 1     | 0     | $0.06  |
 | retriever   | -          | 0/0             | 1.8s     | 1     | 3     | $0.00  |
-| analyzer    | sonnet-4-6 | 22,100/3,800    | 5.1s     | 2     | 1     | $0.42  |
-| summarizer  | sonnet-4-6 | 8,100/1,600     | 2.2s     | 1     | 0     | $0.20  |
+| analyzer    | sonnet-5-6 | 22,100/3,800    | 5.1s     | 2     | 1     | $0.08  |
+| summarizer  | sonnet-5-6 | 8,100/1,600     | 2.2s     | 1     | 0     | $0.03  |
 ```
 
-`analyzer` is half your bill and it looped twice. That's the number a span tree makes you
+`analyzer` is nearly half your bill and it looped twice. That's the number a span tree makes you
 compute yourself.
 
 ## Install
@@ -87,6 +87,17 @@ nodewatch list-runs --limit 10
 nodewatch inspect a1b2c3      # run-id prefixes work
 nodewatch dashboard           # full-screen TUI
 ```
+
+Upgrading a model? Record the same queries on both versions, then compare the runs you
+already have:
+
+```bash
+nodewatch ab-compare --expected-a opus-4-6 --expected-b opus-5-6
+```
+
+Prices are bundled for current Claude (Opus 5.6, Sonnet 5.6, Haiku 5.5), GPT-6.x, Gemini 4 and
+Grok 4.x models, among others, as well as older versions. You can
+[override the table](https://github.com/Lucas-Servi/llm-nodewatch/blob/main/docs/pricing.md) with your own rates.
 
 ## Why not LangSmith / Langfuse / Phoenix?
 
